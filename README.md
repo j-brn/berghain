@@ -93,6 +93,10 @@ To run the project using Docker, follow these steps:
 
 Make sure to have Docker and Docker Compose installed on your system before running these commands.
 
+## NixOS
+
+The flake provides a package and the NixOS module `nixosModules.default`, which runs the agent as `services.berghain`.
+
 ## Customising the challenge page
 
 The frontend build supports two environment variables for operator-owned customisation:
