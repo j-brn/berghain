@@ -21,3 +21,28 @@ jobs:
 
       - name: Check flake
         run: nix flake check -L
+
+  update-vendor-hash:
+    # A stale vendorHash fails the check. Pull requests from forks get no write token.
+    needs: check
+    if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Update vendorHash
+        run: nix run --inputs-from . nixpkgs#nix-update -- --flake --version=skip default
+
+      - name: Commit and push
+        run: |
+          git diff --quiet nix/package.nix && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(nix): update vendorHash [dependabot skip]' nix/package.nix
+          git push
