@@ -16,8 +16,19 @@
         default = nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix { };
       });
 
+      nixosModules.default =
+        { lib, pkgs, ... }:
+        {
+          imports = [ ./nix/module.nix ];
+          services.berghain.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        };
+
       checks = forAllSystems (system: {
         package = self.packages.${system}.default;
+        nixos-module = import ./nix/test.nix {
+          inherit self;
+          pkgs = nixpkgs.legacyPackages.${system};
+        };
       });
     };
 }
